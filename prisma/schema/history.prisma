@@ -1,0 +1,130 @@
+// ─────────────────────────────────────────────────────────────
+// HISTORY ENUMS — auth schema
+// ─────────────────────────────────────────────────────────────
+
+enum EmailType {
+  verification
+  password_reset
+  notification
+  welcome
+
+  @@schema("auth")
+}
+
+enum EmailStatus {
+  sent
+  failed
+  pending
+  bounced
+  delivered
+  opened
+  clicked
+
+  @@schema("auth")
+}
+
+enum LoginAction {
+  login
+  logout
+
+  @@schema("auth")
+}
+
+// ─────────────────────────────────────────────────────────────
+// HISTORY ENUMS — logs schema
+// ─────────────────────────────────────────────────────────────
+
+enum ActionType {
+  create
+  update
+  delete
+  login
+  logout
+
+  @@schema("logs")
+}
+
+enum EventType {
+  create
+  update
+  delete
+  login
+  logout
+  password_change
+  profile_update
+
+  @@schema("logs")
+}
+
+// ─────────────────────────────────────────────────────────────
+// HISTORY MODELS — auth schema
+// ─────────────────────────────────────────────────────────────
+
+model EmailHistory {
+  id            String      @id @default(uuid()) @db.Uuid
+  authId        String      @db.VarChar(255)
+  emailTo       String      @db.VarChar(255)
+  emailType     EmailType
+  subject       String
+  emailProvider String?     @db.VarChar(100)
+  messageId     String      @db.VarChar(255)
+  emailStatus   EmailStatus
+  retryCount    Int         @default(0)
+  ipAddress     String?     @db.VarChar(45)
+  userAgent     String?
+  sentAt        DateTime    @default(now())
+  errorMessage  String?
+  createdAt     DateTime    @default(now())
+
+  @@index([authId])
+  @@index([emailTo])
+  @@index([messageId])
+  @@index([authId, createdAt(sort: Desc)])
+  @@map("email_history")
+  @@schema("auth")
+}
+
+model LoginHistory {
+  id            String      @id @default(uuid()) @db.Uuid
+  authId        String      @db.VarChar(255)
+  ipAddress     String      @db.VarChar(45)
+  userAgent     String
+  deviceId      String?     @db.VarChar(255)
+  geoCountry    String?     @db.VarChar(100)
+  geoCity       String?     @db.VarChar(100)
+  action        LoginAction
+  success       Boolean
+  failureReason String?
+  attemptNumber Int         @default(1)
+  isSuspicious  Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+
+  @@index([authId])
+  @@index([ipAddress])
+  @@index([authId, createdAt(sort: Desc)])
+  @@map("login_history")
+  @@schema("auth")
+}
+
+// ─────────────────────────────────────────────────────────────
+// ACTIVITY LOG — logs schema
+// ─────────────────────────────────────────────────────────────
+
+model ActivityLog {
+  id         String     @id @default(uuid()) @db.Uuid
+  tableName  String     @db.VarChar(100)
+  recordId   String     @db.VarChar(255)
+  action     ActionType
+  actionedBy String?    @db.VarChar(255)
+  ipAddress  String?    @db.VarChar(45)
+  userAgent  String?
+  device     String?    @db.VarChar(255)
+  eventType  EventType
+  details    Json       @default("[]")
+  createdAt  DateTime   @default(now())
+
+  @@index([tableName, recordId, createdAt(sort: Desc)])
+  @@index([actionedBy, createdAt(sort: Desc)])
+  @@map("activity_logs")
+  @@schema("logs")
+}

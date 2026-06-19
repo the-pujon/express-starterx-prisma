@@ -1,0 +1,90 @@
+// ─────────────────────────────────────────────────────────────
+// AUTH ENUMS
+// ─────────────────────────────────────────────────────────────
+
+enum UserRole {
+  superAdmin
+  admin
+  moderator
+  customer
+  seller
+
+  @@schema("auth")
+}
+
+enum UserStatus {
+  active
+  inactive
+  suspended
+  blocked
+  deleted
+
+  @@schema("auth")
+}
+
+enum MfaMethod {
+  totp
+  sms
+  email
+  webauthn
+
+  @@schema("auth")
+}
+
+// ─────────────────────────────────────────────────────────────
+// AUTH MODELS
+// ─────────────────────────────────────────────────────────────
+
+model User {
+  id                  String     @id @default(uuid()) @db.Uuid
+  name                String     @db.VarChar(100)
+  username            String     @unique @db.VarChar(30)
+  email               String     @unique @db.VarChar(255)
+  phone               String     @unique @db.VarChar(20)
+  password            String
+  role                UserRole   @default(customer)
+  status              UserStatus @default(active)
+  lastLogin           DateTime   @default(now())
+  isVerified          Boolean    @default(false)
+  provider            String     @default("local") @db.VarChar(50)
+  providerId          String?    @db.VarChar(255)
+  deletedAt           DateTime?
+  tokenVersion        Int        @default(0)
+  failedLoginAttempts Int        @default(0)
+  lastFailedLogin     DateTime?
+  accountLocked       Boolean    @default(false)
+  accountLockedUntil  DateTime?
+  mfaEnabled          Boolean    @default(false)
+  mfaMethod           MfaMethod?
+  mfaSecret           String?
+  lastPasswordChange  DateTime   @default(now())
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  @@index([role])
+  @@index([status])
+  @@index([isVerified])
+  @@index([email, username])
+  @@index([provider, providerId])
+  @@map("users")
+  @@schema("auth")
+}
+
+// ─────────────────────────────────────────────────────────────
+// USERS SCHEMA — Profiles
+// ─────────────────────────────────────────────────────────────
+
+model UserProfile {
+  id        String   @id @default(uuid()) @db.Uuid
+  authId    String   @unique @db.VarChar(255)
+  firstName String?  @db.VarChar(50)
+  lastName  String?  @db.VarChar(50)
+  bio       String?  @db.VarChar(500)
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([authId])
+  @@map("user_profiles")
+  @@schema("users")
+}
