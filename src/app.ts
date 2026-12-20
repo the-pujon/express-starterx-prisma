@@ -3,14 +3,16 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import cors from "cors";
-import router from "./app/routes";
-import globalErrorHandler from "./app/middlewares/globalErrorhandler";
-import notFound from "./app/middlewares/notFound";
+import router from "./core/http/routes";
+import globalErrorHandler from "./core/http/middlewares/globalErrorhandler";
+import notFound from "./core/http/middlewares/notFound";
 import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
-import { ActivityLogEventListener } from "./app/shared/events/activity-log.listener";
-import { ActivityLogService } from "./app/modules/ActivityLog/application/services/activity-log.service";
-import { PrismaActivityLogRepository } from "./app/modules/ActivityLog/infrastructure/repositories/prisma-activity-log.repository";
+import {
+  ActivityLogEventListener,
+  ActivityLogService,
+  PrismaActivityLogRepository,
+} from "./modules/ActivityLog";
 
 const app: Application = express();
 
@@ -22,9 +24,6 @@ const allowedOrigins =
 app.use(
   cors({
     origin: (origin, callback) => {
-      console.log("Request Origin:", origin);
-      console.log("Allowed Origins:", allowedOrigins);
-
       if (!origin) {
         // Allow requests with no origin (e.g. mobile apps, curl)
         return callback(null, true);
