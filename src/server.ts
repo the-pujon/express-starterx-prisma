@@ -1,7 +1,7 @@
 import { Server } from "http";
 import app from "./app";
-import config from "./app/config";
-import prisma from "./app/lib/prisma";
+import config from "./core/config";
+import prisma from "./core/database/prisma";
 
 let server: Server;
 const port = Number(config.port) || 5000;

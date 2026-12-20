@@ -1,6 +1,6 @@
 import request from "supertest";
 import app from "../../app";
-import prisma from "../../app/lib/prisma";
+import prisma from "../../core/database/prisma";
 import dotenv from "dotenv";
 import path from "path";
 
