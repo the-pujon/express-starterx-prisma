@@ -143,4 +143,4 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full tree, module rules, and ch
 
 ## License
 
-ISC
+This project is **free and open-source** under the [MIT License](./LICENSE) — you are free to use, copy, modify, merge, publish, and distribute it for both personal and commercial projects.

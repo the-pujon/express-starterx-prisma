@@ -21,7 +21,7 @@
     "postinstall": "prisma generate"
   },
   "author": "Pujon Das Auvi",
-  "license": "ISC",
+  "license": "MIT",
   "description": "",
   "devDependencies": {
     "@types/bcrypt": "^5.0.2",
